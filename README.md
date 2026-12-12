@@ -139,7 +139,6 @@ base_url=your_api_endpoint_here
 api_key=your_api_key_here
 MODEL=your_model_name
 ## Graceful Stream Interruption (Ctrl+C)
-
 If the model starts generating a massive wall of text or you realize you made a typo in your prompt, you don't want to kill the entire Python script just to stop it. 
 
 I added a `try-except KeyboardInterrupt` block around the streaming execution. Now, if you hit `Ctrl+C` while the assistant is streaming, it catches the interrupt, immediately stops printing tokens, clears any pending tool calls, and cleanly drops you right back into the chat loop so you can ask your next question. No ugly Python traceback errors, just a clean exit back to the input prompt.
@@ -149,6 +148,39 @@ I added a `try-except KeyboardInterrupt` block around the streaming execution. N
 * **Mathematical Similarity Matching:** Calculates the semantic relationship between the user's query and stored knowledge by computing the dot product (or cosine similarity) between their respective vectors.
 * **Retrieval-Augmented Generation (RAG):** Uses this vector math to perform lightning-fast context retrieval, fetching the most highly correlated documents from a vector database (e.g., PostgreSQL with `pgvector`) and injecting them directly into the LLM's prompt.
 *  Basically whenever a query is generated , we find the most similar vector db (by dot product ) of that query , this thing is called semantic search(it searches for similar things not exact literal words) .
+
+## Semantic Search over Documents (doc_search.py)
+
+This is the retrieval part of the assistant. You drop `.txt` files into a knowledge base folder, ask a question in plain English, and it finds the files most related to the question by *meaning*, not by matching keywords.
+
+For example, asking "How many days will I get for maternity leave?" should surface the leave policy file even if it never uses those exact words.
+
+### How it works
+
+1. **Load documents.** Every `.txt` file in the knowledge base folder is read into a list of `{source, text}` entries.
+2. **Embed documents.** Each document's text is converted into an embedding vector (a list of numbers that captures its meaning) using a local embedding model.
+3. **Embed the query.** The user's question goes through the same embedding model.
+4. **Score with cosine similarity.** The query vector is compared with every document vector. A score near 1 means very similar, near 0 means unrelated.
+5. **Return the top-k.** Results are sorted by score and the best `k` matches are returned.
+
+### Tech used
+
+- Python, NumPy (for the cosine similarity math)
+- Ollama running locally, with `nomic-embed-text` for embeddings
+- The `openai` Python client pointed at Ollama's OpenAI-compatible endpoint
+- `python-dotenv` for config
+
+
+
+### Known limitations 
+
+This is a first working version, so it has some clear weak spots:
+
+1. **Whole-file embeddings are blurry.** Each file becomes a single vector, so for long documents the vector is basically an average of many topics. *Fix:* split documents into smaller overlapping chunks and embed each chunk, so matches point to the exact relevant paragraph.
+2. **Embeddings are recomputed on every run.** Nothing is saved, so every restart re-embeds all files. *Fix:* save vectors to disk (JSON or `.npy`) and only re-embed files that are new or changed (tracked by modified time or a hash).
+3. **Context size will become a problem.** The plan is to send the user's question plus the top matches to an LLM to generate the final answer. With whole large files, that can easily exceed the LLM's context window. *Fix:* chunking again. Only a few small chunks get sent instead of full files.
+4. **Top-k always returns something.** Even if every document is irrelevant, it still returns the "least irrelevant" ones. *Fix:* add a minimum similarity threshold, tuned by testing known-relevant and known-irrelevant queries on the chosen embedding model, and have the assistant say "I don't know" when nothing passes.
+<img width="1612" height="1057" alt="IMG_0190" src="https://github.com/user-attachments/assets/304f13b9-c7a8-4e71-9fce-6560e91e9008" />
 
 
 
