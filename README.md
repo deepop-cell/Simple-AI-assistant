@@ -182,6 +182,62 @@ This is a first working version, so it has some clear weak spots:
 4. **Top-k always returns something.** Even if every document is irrelevant, it still returns the "least irrelevant" ones. *Fix:* add a minimum similarity threshold, tuned by testing known-relevant and known-irrelevant queries on the chosen embedding model, and have the assistant say "I don't know" when nothing passes.
 <img width="1612" height="1057" alt="IMG_0190" src="https://github.com/user-attachments/assets/304f13b9-c7a8-4e71-9fce-6560e91e9008" />
 
+## Chunking and Saved Embeddings (chunks_search.py)
+
+The first version of the search embedded each `.txt` file as one big vector and rebuilt everything on every run. This update fixes both problems.
+
+### What changed
+
+**1. Section-based chunking**
+
+My knowledge base files are written in sections: a heading line, its content, then a blank line. For example:
+
+```
+Hiring Process - Offer
+The offer letter is sent within 5 working days after the final round...
+```
+
+Instead of embedding the whole file, each section (heading + content) is now one chunk. I split on blank lines, strip whitespace, and skip empty parts. The heading stays inside the chunk text on purpose, because it carries the topic and helps the embedding match questions like "how long do I have to accept the offer?"
+
+Each chunk is stored like this:
+
+```python
+{"source": "hiring_process.txt", "chunk_id": 2, "text": "...", "vector": [ ... ]}
+```
+
+Search now returns the exact section that matched, not just a file name, so the result shows *where* in the document the answer is.
+
+**2. Saved vector store**
+
+Embedding every chunk on every run was slow and wasteful. Now the chunks and their embeddings are saved to a JSON file after the first run.
+
+- **First run:** load files, chunk them, embed them, save to the vector store file.
+- **Later runs:** load the saved file and skip all the embedding work.
+
+The path comes from `VECTOR_STORE_FILE` in `.env` and is resolved relative to the script, so it works no matter which folder I run it from.
+
+### Updated pipeline
+
+```
+.txt files -> split into sections -> embed each chunk -> save to JSON
+                                                            |
+user query -> embed query -> cosine similarity vs. chunks <-+ (loaded on later runs)
+                                  |
+                          top-k matching sections
+```
+### Limitations and how I plan to fix them
+
+**1. The saved cache goes stale.**
+If I edit, add, or delete a `.txt` file, the program still loads the old JSON and searches outdated text. Right now I delete the file by hand.
+*Fix:* store a hash of each file's content next to its chunks. On startup, compare hashes: reuse chunks for unchanged files, re-embed only new or changed files, and drop chunks for deleted ones.
+
+**2. Changing the embedding model breaks the cache.**
+Different models produce vectors in different spaces, so the saved vectors are meaningless for the new model. If the dimensions differ, the similarity math crashes. If the dimensions happen to match, it doesn't crash but gives wrong rankings, which is worse.
+*Fix:* save the model name in the cache metadata and rebuild everything when it doesn't match the current `EMBED_MODEL`.
+
+**3. One API call per chunk.**
+Each chunk is embedded in a separate request, which adds overhead. The embeddings endpoint accepts a list of inputs.
+*Fix:* embed chunks in batches (for example 32 at a time) and match results back by position. Since Ollama runs locally the gain may be modest, so I plan to measure the time before and after rather than assume a speedup.
 
 
 
