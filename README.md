@@ -241,6 +241,8 @@ Each chunk is embedded in a separate request, which adds overhead. The embedding
 
 ### Sample output
 <img width="959" height="565" alt="image" src="https://github.com/user-attachments/assets/362db121-5fb2-4786-9db7-9e7746ddfd88" />
+
+
 **A limitation visible in this output:** the third result, *Leave Policy - Earned Leave* (0.61), has nothing to do with maternity, yet it scores the same as the genuinely relevant *Medical Policy - Maternity Cover* (0.61). Top-k always returns k results, so weak matches show up even when they don't answer the question. Cosine scores from this model also sit in a narrow band, so a bad match can look close to a good one.
 
 *Planned fix:* add a minimum similarity threshold, tuned by testing relevant and irrelevant queries on this embedding model. Since a plain cutoff could also drop borderline-useful chunks like the maternity cover one, I also want to try re-ranking the top results before sending them to the LLM.
