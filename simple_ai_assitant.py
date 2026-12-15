@@ -16,15 +16,30 @@ client =OpenAI(
 # so kya karien??
 #we want baat cheet between user and llm.
 # to isske liye , har baar user se input le lenge .. (to make interactive loop)..
-messages=[]
-MAX_STEPS=5# max number of times we wanna run the tool call thing ( chain tool calling) .
+SYSTEM_PROMPT = (
+    "You are a helpful, humble assistant for ABC Technologies employees. "
+    "Answer general questions (programming, science, advice) from your own knowledge. "
+    "Use get_current_time, get_city_weather and get_current_location only for the current time, "
+    "the weather, or the user's city. "
+    "For ANY question about Zorvex policies, benefits, leave, medical cover, HR, hiring, "
+    "tech processes, incident reports or travel expenses, "
+    "you MUST first call search_knowledge_base. "
+    "Answer company questions ONLY from the text that search_knowledge_base returns. "
+    "Do not use outside knowledge for company facts. "
+    "After the answer, cite the source like (leave_policy.txt #3). "
+    "If the returned text does not contain the answer, say exactly: "
+    "\"I could not find this in the knowledge base.\" "
+    "Keep answers under 100 words."
+)
+# role system deke hum bata rhe hai LLM ko ki kaise behave karna hai 
+messages = []
 messages.append(
-    #this tells ai model how to behave . (defining the behaviour).
     {
-    "role":"system",
-    "content":"You are a highly technical and precise AI assistant. You have access to external tools, but you also have vast general knowledge. ONLY use tools if the user's query specifically requires them (like fetching current data). For general knowledge questions, answer directly using your internal knowledge."#telling LLM how to behave .
+        "role": "system",
+        "content": SYSTEM_PROMPT,
     }
 )
+MAX_STEPS=5# max number of times we wanna run the tool call thing ( chain tool calling) .
 
 
 def build_tool_calls_payload(tool_calls):
