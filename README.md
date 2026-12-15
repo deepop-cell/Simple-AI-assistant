@@ -247,6 +247,11 @@ Each chunk is embedded in a separate request, which adds overhead. The embedding
 
 *Planned fix:* add a minimum similarity threshold, tuned by testing relevant and irrelevant queries on this embedding model. Since a plain cutoff could also drop borderline-useful chunks like the maternity cover one, I also want to try re-ranking the top results before sending them to the LLM.
 
+## Adding RAG to the Main Assistant
+
+After building the retrieval part, I added RAG to my main AI assistant file. The agent already supported tool calling, so the main change was one new tool, `search_knowledge_base`, which runs the semantic search and returns the most relevant chunks from the knowledge base. A few lines in the system prompt tell the model when to call it and to answer company questions only from what it returns.
+The flow is as shown in the image :-
+<img width="1624" height="1658" alt="IMG_0194" src="https://github.com/user-attachments/assets/c6376293-375c-4bf2-853a-df5dcead5b41" />
 
 
 
