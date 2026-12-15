@@ -253,5 +253,11 @@ After building the retrieval part, I added RAG to my main AI assistant file. The
 The flow is as shown in the image :-
 <img width="1624" height="1658" alt="IMG_0194" src="https://github.com/user-attachments/assets/c6376293-375c-4bf2-853a-df5dcead5b41" />
 
+## Adding RAG to the Agent (rag.py + search_knowledge_base tool)
+
+Until now the agent could only answer from the model's own knowledge or from tools like weather and time. This update lets it answer questions about a company knowledge base (leave, medical, HR, hiring, tech processes, incident reports, travel expenses) using the semantic search I built earlier.
+
+Example of working :-
+<img width="928" height="170" alt="image" src="https://github.com/user-attachments/assets/c00c818d-9fab-4823-9c21-6b45023a3630" />
 
 
