@@ -261,3 +261,12 @@ Example of working :-
 <img width="928" height="170" alt="image" src="https://github.com/user-attachments/assets/c00c818d-9fab-4823-9c21-6b45023a3630" />
 
 
+But how is Chroma Vector database searching faster than our brute force approach of finding cosine similarity and then returning top k highest scores . 
+<img width="1600" height="1590" alt="WhatsApp Image 2026-12-16 at 13 16 26 (1)" src="https://github.com/user-attachments/assets/66d0837a-fc31-4f02-91e4-41089b6f8493" />
+
+<img width="498" height="394" alt="image" src="https://github.com/user-attachments/assets/5817d582-dbd0-430b-8ef2-b7d0605b2539" />
+
+<img width="1448" height="1599" alt="WhatsApp Image 2026-12-16 at 13 25 31 (1)" src="https://github.com/user-attachments/assets/855c2584-bdbc-4e82-8b45-418c619fd09a" />
+
+
+
