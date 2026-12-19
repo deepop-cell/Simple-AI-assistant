@@ -268,5 +268,44 @@ But how is Chroma Vector database searching faster than our brute force approach
 
 <img width="1448" height="1599" alt="WhatsApp Image 2026-12-16 at 13 25 31 (1)" src="https://github.com/user-attachments/assets/855c2584-bdbc-4e82-8b45-418c619fd09a" />
 
+## Chat History (memory.py)
+
+Until now, every time I closed the assistant it forgot the whole conversation. This update gives it chat history in the style of ChatGPT or Claude: conversations are saved automatically, and I can come back to them later or start fresh.
+
+### What it does
+
+- **Auto-saves every conversation.** After each finished turn, the chat is written to its own JSON file in a chats folder.
+- **Offers to resume on startup.** When I launch the assistant, it asks whether I want to continue my most recent chat.
+- **Slash commands** while chatting:
+  - `/new` starts a fresh conversation (the old one stays saved)
+  - `/chats` lists all saved chats, newest first, with title, message count and last-updated time
+  - `/resume` lets me pick a saved chat by number and continue it
+
+### How it works
+
+Each chat is one JSON file named after the time it started, with three fields: a `title`, an `updated` timestamp, and the full list of `messages`. The title is the start of the first thing I asked, cut to 50 characters.
+
+A few decisions I made on purpose:
+
+- **The system prompt is not saved in the chat files.** It's added fresh every time a chat is loaded. If I edit the prompt later, old chats pick up the new version instead of being stuck with the old one.
+- **Tool calls and results are saved too**, so a resumed chat still has the context of what the assistant looked up (weather, knowledge base searches, and so on).
+- **Unreadable files are skipped.** If a chat file is empty or corrupted, the list ignores it and prints a warning instead of crashing.
+- **Paths come from `.env`**, so the chats folder can be changed without touching the code.
+
+### Setup
+
+Add this to your `.env`:
+
+```
+# folder where chats are saved
+CHAT_FOLDER=chat_history
+```
+
+One thing that bit me: `python-dotenv` only treats `#` as a comment when there's a **space before it**. I originally wrote `CHAT_FOLDER=chat_history# for storing chats`, and the comment became part of the folder name. Put comments on their own line, or leave a space before the `#`.
+
+Add the chats folder to `.gitignore`, since it holds my conversations in plain text.
+We can see this feature working well here :-
+<img width="956" height="474" alt="image" src="https://github.com/user-attachments/assets/e17201db-d4ea-48f4-99f5-dd5fd98f591a" />
+
 
 
