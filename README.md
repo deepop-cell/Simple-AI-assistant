@@ -307,5 +307,7 @@ Add the chats folder to `.gitignore`, since it holds my conversations in plain t
 We can see this feature working well here :-
 <img width="956" height="474" alt="image" src="https://github.com/user-attachments/assets/e17201db-d4ea-48f4-99f5-dd5fd98f591a" />
 
+We can see the chat history being saved in this folder here 
+<img width="935" height="529" alt="image" src="https://github.com/user-attachments/assets/3470744b-90c5-4ea4-9a3c-b34687266de2" />
 
 
